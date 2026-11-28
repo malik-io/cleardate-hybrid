@@ -79,7 +79,7 @@ Nano (Chrome Prompt API) · vanilla JS ES modules · deterministic rule engine
 (no dependencies) · static hosting anywhere.
 
 ## Try it / repo / video
-- Public repo: *(to be filled in when the GitHub repo is pushed — not yet)*
+- Public repo: https://github.com/malik-io/cleardate-hybrid (pushed Nov 27, 2026; firebase-config.js ships as placeholder — real values are pasted locally per SETUP.md, never committed)
 - Demo video (≤3 min, YouTube): *(to be filled in — script in DEMO-SCRIPT.md)*
 
 ## Honest scope note (keep in submission)
