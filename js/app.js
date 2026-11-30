@@ -62,7 +62,7 @@ function card(d) {
         ? '<label>Receipt date: <input type="date" id="receipt"></label> <button class="gold" onclick="supplyReceipt()">Calculate an illustrative date</button><p class="meta">ClearDate will show the calculation AND its assumptions. It will not present it as a date from the letter.</p>'
         : "") + "</div>";
   }
-  if (d.assumptions && d.assumptions.length) extra += `<ul>${d.assumptions.map((a) => '<li class="assume">Assumption: ' + esc(a) + "</li>").join("")}</ul>`;
+  if (d.assumptions && d.assumptions.length) extra += `<ul>${(Array.isArray(d.assumptions) ? d.assumptions : [d.assumptions]).map((a) => '<li class="assume">Assumption: ' + esc(a) + "</li>").join("")}</ul>`;
   if (d.note && d.classification !== "unresolved") extra += `<div class="meta">${esc(d.note)}</div>`;
   const origin = d.origin && d.origin !== "deterministic" ? ` <span class="pill">origin: ${esc(d.origin)} (deterministically verified)</span>` : "";
   return `<div class="deadline ${d.classification}">${head} <span class="badge ${d.classification}">${esc(d.classification)}</span>${origin}<div class="source">Source: “${esc(d.source_sentence)}”</div>${extra}</div>`;

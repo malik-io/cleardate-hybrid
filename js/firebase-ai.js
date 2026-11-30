@@ -88,7 +88,7 @@ function candidateSchema(Schema) {
     properties: {
       n: Schema.number(),
       unit: Schema.string(),
-      anchor: Schema.enumeration({ values: ["notice", "receipt", "unknown"] }),
+      anchor: Schema.enumString({ enum: ["notice", "receipt", "unknown"] }),
     },
     optionalProperties: ["n", "unit", "anchor"],
   });

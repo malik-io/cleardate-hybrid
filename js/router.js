@@ -22,6 +22,17 @@ import { isFirebaseConfigured } from "../firebase-config.js";
 
 export const ESCALATION_CHAR_LIMIT = 4000; // long docs go to the cloud model
 
+// No AI attempt may hang the run forever: a stalled on-device session or a
+// wedged cloud call degrades honestly to the next path (or the labeled
+// deterministic fallback) instead of leaving the UI spinning.
+export const AI_ATTEMPT_TIMEOUT_MS = 45000;
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s — treating as unavailable.`)), ms)),
+  ]);
+}
+
 function confidenceOf(validation, candidateCount) {
   if (!candidateCount) return { ok: false, why: "AI returned zero candidates." };
   const rejectedRatio = validation.rejected.length / candidateCount;
@@ -40,7 +51,7 @@ export async function runHybrid(text, opts = {}) {
   if (isFirebaseConfigured()) {
     try {
       const mode = wantsCloud ? "cloud" : "hybrid";
-      const out = await firebaseExtract(text, mode);
+      const out = await withTimeout(firebaseExtract(text, mode), AI_ATTEMPT_TIMEOUT_MS, "Firebase AI Logic");
       const validation = validateCandidates(out.candidates, text, { ...opts, origin: "firebase-ai-logic" });
       const conf = confidenceOf(validation, out.candidates.length);
       if (conf.ok || mode === "cloud") {
@@ -58,7 +69,7 @@ export async function runHybrid(text, opts = {}) {
         };
       }
       attempts.push(`Firebase hybrid attempt was low-confidence (${conf.why}) — escalating to cloud-only.`);
-      const out2 = await firebaseExtract(text, "cloud");
+      const out2 = await withTimeout(firebaseExtract(text, "cloud"), AI_ATTEMPT_TIMEOUT_MS, "Firebase AI Logic (cloud)");
       const v2 = validateCandidates(out2.candidates, text, { ...opts, origin: "firebase-ai-logic" });
       return {
         result: mergeResults(structuredClone(det), v2),
@@ -76,9 +87,9 @@ export async function runHybrid(text, opts = {}) {
   // ---- Path B: direct on-device Gemini Nano (no-Firebase case) -------------
   if (!wantsCloud) {
     const avail = await nanoAvailability();
-    if (avail === "readily" || avail === "downloadable" || avail === "downloading") {
+    if (avail === "readily" || avail === "available" || avail === "downloadable" || avail === "downloading") {
       try {
-        const out = await nanoExtract(text);
+        const out = await withTimeout(nanoExtract(text), AI_ATTEMPT_TIMEOUT_MS, "On-device Gemini Nano");
         const validation = validateCandidates(out.candidates, text, { ...opts, origin: "gemini-nano-on-device" });
         const conf = confidenceOf(validation, out.candidates.length);
         if (conf.ok) {

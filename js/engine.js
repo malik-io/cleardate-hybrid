@@ -181,8 +181,8 @@ export function analyze(text, opts = {}) {
       } else if (low.includes("of this notice") || low.includes("from the date of this notice") || low.includes("of the notice date")) {
         deadlines.push(makeDeadline(applyRelative(n, unit, noticeISO, business), s, "calculated", {
           note: `Calculated: ${n} ${unit} after the notice date (${noticeISO}).`,
-          assumptions: ["Anchor is the notice date printed in the letter."] +
-            (business ? ["Business days counted Monday–Friday; public holidays are NOT accounted for."] : []) }, todayISO));
+          assumptions: ["Anchor is the notice date printed in the letter.",
+            ...(business ? ["Business days counted Monday–Friday; public holidays are NOT accounted for."] : [])] }, todayISO));
       } else if (business) {
         deadlines.push(makeDeadline(null, s, "unresolved", {
           note: "Business-day deadline with no clear anchor date in the letter — ClearDate will not guess the starting date.",

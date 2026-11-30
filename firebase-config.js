@@ -15,19 +15,19 @@
 // ============================================================================
 
 export const firebaseConfig = {
-  apiKey: "",            // e.g. "AIza..." — from your Firebase web app config
-  authDomain: "",        // e.g. "your-project.firebaseapp.com"
-  projectId: "",         // e.g. "your-project-id"
-  storageBucket: "",     // e.g. "your-project.firebasestorage.app"
-  messagingSenderId: "", // e.g. "123456789012"
-  appId: "",             // e.g. "1:123456789012:web:abcdef..."
-  appCheckSiteKey: "",   // reCAPTCHA Enterprise site key for App Check (SETUP.md step 5)
+  apiKey: "AIzaSyACGatezXlRLYJc1HJwyGw-lM2cHzHjnMg",
+  authDomain: "cleardate-hybrid.firebaseapp.com",
+  projectId: "cleardate-hybrid",
+  storageBucket: "cleardate-hybrid.firebasestorage.app",
+  messagingSenderId: "631054881893",
+  appId: "1:631054881893:web:a2d1d6089fcfa0d425228c",
+  appCheckSiteKey: "6Le9PjkuAAAAAK-JSB9uRsPNHP8bna0RfKC8XWk2",
 };
 
 // Cloud model used when Firebase AI Logic escalates to (or falls back to)
 // cloud inference. Must be a Gemini model available on the free tier of the
 // Gemini Developer API backend. Change here if Google renames models.
-export const CLOUD_MODEL = "gemini-2.5-flash";
+export const CLOUD_MODEL = "gemini-3.5-flash"; // 2026-11-30: gemini-2.5-flash is closed to new projects (API 404: "no longer available to new users"). Google's error pointed to gemini-3.8-flash, but it returned 500 "high demand" repeatedly at verification time; gemini-3.5-flash verified live against this project (generateContent 200). Revisit 3.8 when its capacity settles.
 
 export function isFirebaseConfigured() {
   return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
